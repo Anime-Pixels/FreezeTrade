@@ -1,7 +1,7 @@
 
 --========================================================
--- ANIME PIXEL LEGENDS V2.6
--- EXTRA COMPACT MAIN WINDOW - 450 x 290
+-- ANIME PIXEL LEGENDS V2.7
+-- MOBILE COMPACT EDITION - 360 x 245
 -- ORIGINAL PIXEL SWORD
 -- BIGGER FREEZE TRADE SUBTITLE
 -- CENTER-ORIGIN OPEN / CLOSE ANIMATION
@@ -42,8 +42,8 @@ local C = {
     RED_DARK = Color3.fromRGB(75, 30, 40),
 }
 
-local PANEL_W = 450
-local PANEL_H = 290
+local PANEL_W = 360
+local PANEL_H = 245
 local ANIMATION_SPEED = 0.10
 
 --========================================================
@@ -84,6 +84,7 @@ local function Text(parent, content, size, position, fontSize, color)
         TextStrokeTransparency = 0.45,
         TextXAlignment = Enum.TextXAlignment.Center,
         TextYAlignment = Enum.TextYAlignment.Center,
+        TextScaled = false,
         ZIndex = 10,
     }, parent)
 end
@@ -141,8 +142,8 @@ Panel.Name = "MainPanel"
 local InnerBorder = Create("Frame", {
     BackgroundTransparency = 1,
     BorderSizePixel = 0,
-    Position = UDim2.fromOffset(8, 8),
-    Size = UDim2.new(1, -16, 1, -16),
+    Position = UDim2.fromOffset(7, 7),
+    Size = UDim2.new(1, -14, 1, -14),
     ZIndex = 9,
 }, Panel)
 
@@ -151,8 +152,8 @@ Outline(InnerBorder, C.GOLD_DARK, 2)
 Box(
     Panel,
     C.PANEL_HI,
-    UDim2.fromOffset(12, 12),
-    UDim2.new(1, -24, 0, 2),
+    UDim2.fromOffset(11, 11),
+    UDim2.new(1, -22, 0, 2),
     10
 )
 
@@ -240,9 +241,9 @@ local GoldGradient = ColorSequence.new({
 local Title = Text(
     Panel,
     "ANIME PIXEL LEGENDS",
-    UDim2.new(1, -30, 0, 36),
-    UDim2.new(0, 15, 0, 29),
-    24,
+    UDim2.new(1, -20, 0, 29),
+    UDim2.new(0, 10, 0, 22),
+    18,
     C.GOLD_LIGHT
 )
 
@@ -252,14 +253,14 @@ Create("UIGradient", {
 }, Title)
 
 --========================================================
--- BIGGER FREEZE TRADE SUBTITLE
+-- FREEZE TRADE SUBTITLE
 --========================================================
 
 local Subtitle = Text(
     Panel,
     "FREEZE TRADE",
-    UDim2.new(1, -30, 0, 26),
-    UDim2.new(0, 15, 0, 66),
+    UDim2.new(1, -20, 0, 25),
+    UDim2.new(0, 10, 0, 52),
     17,
     C.GOLD_LIGHT
 )
@@ -280,8 +281,8 @@ local function CreateFeature(featureName, y)
     local Card = Box(
         Panel,
         C.PANEL_LO,
-        UDim2.new(0, 22, 0, y),
-        UDim2.new(1, -44, 0, 60),
+        UDim2.new(0, 16, 0, y),
+        UDim2.new(1, -32, 0, 49),
         12
     )
 
@@ -293,16 +294,16 @@ local function CreateFeature(featureName, y)
         Card,
         C.PANEL_HI,
         UDim2.new(),
-        UDim2.new(1, 0, 0, 3),
+        UDim2.new(1, 0, 0, 2),
         13
     )
 
     local Name = Text(
         Card,
         featureName,
-        UDim2.new(1, -150, 1, -8),
-        UDim2.fromOffset(14, 4),
-        23,
+        UDim2.new(1, -112, 1, -6),
+        UDim2.fromOffset(9, 3),
+        16,
         C.WHITE
     )
 
@@ -312,8 +313,8 @@ local function CreateFeature(featureName, y)
     local Switch = Create("TextButton", {
         Name = "VisualToggle",
         AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -12, 0.5, 0),
-        Size = UDim2.fromOffset(72, 32),
+        Position = UDim2.new(1, -8, 0.5, 0),
+        Size = UDim2.fromOffset(58, 27),
         BackgroundColor3 = C.RED_DARK,
         BorderSizePixel = 0,
         Text = "",
@@ -321,13 +322,13 @@ local function CreateFeature(featureName, y)
         ZIndex = 16,
     }, Card)
 
-    Outline(Switch, C.GOLD, 2)
+    Outline(Switch, C.GOLD, 1)
 
     local Knob = Box(
         Switch,
         C.WHITE,
-        UDim2.fromOffset(4, 4),
-        UDim2.fromOffset(22, 22),
+        UDim2.fromOffset(3, 3),
+        UDim2.fromOffset(19, 19),
         18
     )
 
@@ -336,17 +337,17 @@ local function CreateFeature(featureName, y)
     Box(
         Knob,
         C.GOLD_LIGHT,
-        UDim2.fromOffset(5, 5),
-        UDim2.fromOffset(5, 5),
+        UDim2.fromOffset(4, 4),
+        UDim2.fromOffset(4, 4),
         19
     )
 
     local StateLabel = Text(
         Switch,
         "OFF",
-        UDim2.fromOffset(32, 26),
-        UDim2.fromOffset(37, 3),
-        10,
+        UDim2.fromOffset(27, 22),
+        UDim2.fromOffset(29, 2),
+        8,
         C.WHITE
     )
 
@@ -377,16 +378,16 @@ local function CreateFeature(featureName, y)
             ),
             {
                 Position = enabled
-                    and UDim2.new(1, -26, 0, 4)
-                    or UDim2.fromOffset(4, 4)
+                    and UDim2.new(1, -22, 0, 3)
+                    or UDim2.fromOffset(3, 3)
             }
         ):Play()
 
         StateLabel.Text = enabled and "ON" or "OFF"
 
         StateLabel.Position = enabled
-            and UDim2.fromOffset(3, 3)
-            or UDim2.fromOffset(37, 3)
+            and UDim2.fromOffset(2, 2)
+            or UDim2.fromOffset(29, 2)
     end
 
     Switch.MouseButton1Click:Connect(function()
@@ -400,8 +401,8 @@ end
 -- FEATURES
 --========================================================
 
-CreateFeature("FORCE ACCEPT", 105)
-CreateFeature("FREEZE TRADE", 175)
+CreateFeature("FORCE ACCEPT", 88)
+CreateFeature("FREEZE TRADE", 147)
 
 --========================================================
 -- FOOTER
@@ -410,9 +411,9 @@ CreateFeature("FREEZE TRADE", 175)
 Text(
     Panel,
     "◆ PIXEL EDITION ◆",
-    UDim2.new(1, -30, 0, 20),
-    UDim2.new(0, 15, 1, -27),
-    10,
+    UDim2.new(1, -20, 0, 16),
+    UDim2.new(0, 10, 1, -22),
+    8,
     C.GOLD_LIGHT
 )
 
@@ -422,8 +423,8 @@ Text(
 
 local MainDragArea = Create("TextButton", {
     Name = "MainDragArea",
-    Position = UDim2.fromOffset(15, 12),
-    Size = UDim2.new(1, -30, 0, 90),
+    Position = UDim2.fromOffset(10, 8),
+    Size = UDim2.new(1, -20, 0, 72),
     BackgroundTransparency = 1,
     Text = "",
     AutoButtonColor = false,
@@ -735,9 +736,10 @@ TweenService:Create(
 --========================================================
 
 print("======================================")
-print(" ANIME PIXEL LEGENDS V2.6")
-print(" MAIN WINDOW: 450 x 290")
-print(" BIGGER FREEZE TRADE TEXT: SIZE 17")
+print(" ANIME PIXEL LEGENDS V2.7")
+print(" MOBILE COMPACT EDITION")
+print(" MAIN WINDOW: 360 x 245")
+print(" FREEZE TRADE TEXT: SIZE 17")
 print(" ORIGINAL PIXEL SWORD RESTORED")
 print(" CENTER-ORIGIN ANIMATION")
 print(" ANIMATION SPEED: 0.10 SECONDS")
