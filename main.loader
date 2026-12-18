@@ -1,13 +1,12 @@
 
 --========================================================
--- ANIME PIXEL LEGENDS V2.5
--- BIGGER FREEZE TRADE SUBTITLE
--- MAIN WINDOW: 480 x 305
+-- ANIME PIXEL LEGENDS V2.6
+-- EXTRA COMPACT MAIN WINDOW - 450 x 290
 -- ORIGINAL PIXEL SWORD
+-- BIGGER FREEZE TRADE SUBTITLE
 -- CENTER-ORIGIN OPEN / CLOSE ANIMATION
 -- FAST 0.10 SECOND ANIMATION
 -- CLEAN BORDERS - NO CORNER DOTS
--- BIGGER FEATURE TEXT
 -- MAIN WINDOW DRAGGABLE
 -- SECONDARY LAUNCHER DRAGGABLE
 -- VOLT EXECUTOR | VISUAL ONLY
@@ -43,8 +42,8 @@ local C = {
     RED_DARK = Color3.fromRGB(75, 30, 40),
 }
 
-local PANEL_W = 480
-local PANEL_H = 305
+local PANEL_W = 450
+local PANEL_H = 290
 local ANIMATION_SPEED = 0.10
 
 --========================================================
@@ -241,9 +240,9 @@ local GoldGradient = ColorSequence.new({
 local Title = Text(
     Panel,
     "ANIME PIXEL LEGENDS",
-    UDim2.new(1, -40, 0, 38),
-    UDim2.new(0, 20, 0, 35),
-    25,
+    UDim2.new(1, -30, 0, 36),
+    UDim2.new(0, 15, 0, 29),
+    24,
     C.GOLD_LIGHT
 )
 
@@ -259,8 +258,8 @@ Create("UIGradient", {
 local Subtitle = Text(
     Panel,
     "FREEZE TRADE",
-    UDim2.new(1, -40, 0, 26),
-    UDim2.new(0, 20, 0, 71),
+    UDim2.new(1, -30, 0, 26),
+    UDim2.new(0, 15, 0, 66),
     17,
     C.GOLD_LIGHT
 )
@@ -281,8 +280,8 @@ local function CreateFeature(featureName, y)
     local Card = Box(
         Panel,
         C.PANEL_LO,
-        UDim2.new(0, 24, 0, y),
-        UDim2.new(1, -48, 0, 70),
+        UDim2.new(0, 22, 0, y),
+        UDim2.new(1, -44, 0, 60),
         12
     )
 
@@ -301,9 +300,9 @@ local function CreateFeature(featureName, y)
     local Name = Text(
         Card,
         featureName,
-        UDim2.new(1, -175, 1, -8),
-        UDim2.fromOffset(18, 4),
-        25,
+        UDim2.new(1, -150, 1, -8),
+        UDim2.fromOffset(14, 4),
+        23,
         C.WHITE
     )
 
@@ -313,8 +312,8 @@ local function CreateFeature(featureName, y)
     local Switch = Create("TextButton", {
         Name = "VisualToggle",
         AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -14, 0.5, 0),
-        Size = UDim2.fromOffset(76, 34),
+        Position = UDim2.new(1, -12, 0.5, 0),
+        Size = UDim2.fromOffset(72, 32),
         BackgroundColor3 = C.RED_DARK,
         BorderSizePixel = 0,
         Text = "",
@@ -328,7 +327,7 @@ local function CreateFeature(featureName, y)
         Switch,
         C.WHITE,
         UDim2.fromOffset(4, 4),
-        UDim2.fromOffset(24, 24),
+        UDim2.fromOffset(22, 22),
         18
     )
 
@@ -345,8 +344,8 @@ local function CreateFeature(featureName, y)
     local StateLabel = Text(
         Switch,
         "OFF",
-        UDim2.fromOffset(34, 28),
-        UDim2.fromOffset(38, 3),
+        UDim2.fromOffset(32, 26),
+        UDim2.fromOffset(37, 3),
         10,
         C.WHITE
     )
@@ -378,7 +377,7 @@ local function CreateFeature(featureName, y)
             ),
             {
                 Position = enabled
-                    and UDim2.new(1, -28, 0, 4)
+                    and UDim2.new(1, -26, 0, 4)
                     or UDim2.fromOffset(4, 4)
             }
         ):Play()
@@ -387,7 +386,7 @@ local function CreateFeature(featureName, y)
 
         StateLabel.Position = enabled
             and UDim2.fromOffset(3, 3)
-            or UDim2.fromOffset(38, 3)
+            or UDim2.fromOffset(37, 3)
     end
 
     Switch.MouseButton1Click:Connect(function()
@@ -401,8 +400,8 @@ end
 -- FEATURES
 --========================================================
 
-CreateFeature("FORCE ACCEPT", 110)
-CreateFeature("FREEZE TRADE", 190)
+CreateFeature("FORCE ACCEPT", 105)
+CreateFeature("FREEZE TRADE", 175)
 
 --========================================================
 -- FOOTER
@@ -411,9 +410,9 @@ CreateFeature("FREEZE TRADE", 190)
 Text(
     Panel,
     "◆ PIXEL EDITION ◆",
-    UDim2.new(1, -40, 0, 20),
-    UDim2.new(0, 20, 1, -29),
-    11,
+    UDim2.new(1, -30, 0, 20),
+    UDim2.new(0, 15, 1, -27),
+    10,
     C.GOLD_LIGHT
 )
 
@@ -511,8 +510,6 @@ local LauncherInner = Box(
 
 Outline(LauncherInner, C.GOLD_DARK, 1)
 
--- INNER TOP SHINE
-
 Box(
     LauncherInner,
     C.PANEL_HI,
@@ -521,11 +518,7 @@ Box(
     102
 )
 
--- ORIGINAL PIXEL SWORD
-
 DrawSword(LauncherInner, 43, 104)
-
--- BOTTOM PIXEL DETAIL
 
 Box(
     LauncherInner,
@@ -742,14 +735,14 @@ TweenService:Create(
 --========================================================
 
 print("======================================")
-print(" ANIME PIXEL LEGENDS V2.5")
-print(" MAIN WINDOW: 480 x 305")
-print(" FREEZE TRADE TEXT: SIZE 17")
+print(" ANIME PIXEL LEGENDS V2.6")
+print(" MAIN WINDOW: 450 x 290")
+print(" BIGGER FREEZE TRADE TEXT: SIZE 17")
 print(" ORIGINAL PIXEL SWORD RESTORED")
 print(" CENTER-ORIGIN ANIMATION")
 print(" ANIMATION SPEED: 0.10 SECONDS")
 print(" CLEAN BORDERS - NO CORNER DOTS")
-print(" BIGGER FEATURE TEXT")
+print(" COMPACT FEATURE CARDS")
 print(" MAIN WINDOW DRAG ENABLED")
 print(" LAUNCHER DRAG ENABLED")
 print(" VISUAL ONLY")
