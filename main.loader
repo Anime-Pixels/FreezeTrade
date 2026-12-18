@@ -1,0 +1,756 @@
+
+--========================================================
+-- ANIME PIXEL LEGENDS V2.5
+-- BIGGER FREEZE TRADE SUBTITLE
+-- MAIN WINDOW: 480 x 305
+-- ORIGINAL PIXEL SWORD
+-- CENTER-ORIGIN OPEN / CLOSE ANIMATION
+-- FAST 0.10 SECOND ANIMATION
+-- CLEAN BORDERS - NO CORNER DOTS
+-- BIGGER FEATURE TEXT
+-- MAIN WINDOW DRAGGABLE
+-- SECONDARY LAUNCHER DRAGGABLE
+-- VOLT EXECUTOR | VISUAL ONLY
+--========================================================
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local PlayerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+local Old = PlayerGui:FindFirstChild("AnimePixelLegendsGUI")
+if Old then Old:Destroy() end
+
+--========================================================
+-- COLORS
+--========================================================
+
+local C = {
+    GOLD = Color3.fromRGB(255, 212, 72),
+    GOLD_LIGHT = Color3.fromRGB(255, 240, 150),
+    GOLD_DARK = Color3.fromRGB(222, 132, 32),
+
+    PANEL = Color3.fromRGB(46, 38, 98),
+    PANEL_HI = Color3.fromRGB(64, 55, 130),
+    PANEL_LO = Color3.fromRGB(38, 31, 82),
+
+    TEXT = Color3.fromRGB(208, 200, 238),
+    WHITE = Color3.fromRGB(255, 255, 255),
+    OUTLINE = Color3.fromRGB(18, 12, 30),
+
+    GREEN_DARK = Color3.fromRGB(25, 105, 55),
+    RED_DARK = Color3.fromRGB(75, 30, 40),
+}
+
+local PANEL_W = 480
+local PANEL_H = 305
+local ANIMATION_SPEED = 0.10
+
+--========================================================
+-- HELPERS
+--========================================================
+
+local function Create(class, props, parent)
+    local obj = Instance.new(class)
+
+    for property, value in pairs(props) do
+        obj[property] = value
+    end
+
+    obj.Parent = parent
+    return obj
+end
+
+local function Box(parent, color, position, size, z)
+    return Create("Frame", {
+        BackgroundColor3 = color,
+        BorderSizePixel = 0,
+        Position = position,
+        Size = size,
+        ZIndex = z or 1,
+    }, parent)
+end
+
+local function Text(parent, content, size, position, fontSize, color)
+    return Create("TextLabel", {
+        BackgroundTransparency = 1,
+        Text = content,
+        Size = size,
+        Position = position,
+        Font = Enum.Font.Arcade,
+        TextSize = fontSize,
+        TextColor3 = color or C.WHITE,
+        TextStrokeColor3 = C.OUTLINE,
+        TextStrokeTransparency = 0.45,
+        TextXAlignment = Enum.TextXAlignment.Center,
+        TextYAlignment = Enum.TextYAlignment.Center,
+        ZIndex = 10,
+    }, parent)
+end
+
+local function Outline(parent, color, thickness)
+    return Create("UIStroke", {
+        Color = color,
+        Thickness = thickness or 1,
+        LineJoinMode = Enum.LineJoinMode.Miter,
+    }, parent)
+end
+
+--========================================================
+-- SCREEN GUI
+--========================================================
+
+local Screen = Create("ScreenGui", {
+    Name = "AnimePixelLegendsGUI",
+    IgnoreGuiInset = true,
+    ResetOnSpawn = false,
+    DisplayOrder = 999999,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+}, PlayerGui)
+
+--========================================================
+-- MAIN WINDOW
+--========================================================
+
+local Holder = Box(
+    Screen,
+    C.GOLD,
+    UDim2.fromScale(0.5, 0.5),
+    UDim2.fromOffset(PANEL_W, PANEL_H),
+    5
+)
+
+Holder.Name = "MainWindow"
+Holder.AnchorPoint = Vector2.new(0.5, 0.5)
+Holder.Position = UDim2.fromScale(0.5, 0.5)
+
+local Panel = Box(
+    Holder,
+    C.PANEL,
+    UDim2.fromOffset(3, 3),
+    UDim2.new(1, -6, 1, -6),
+    6
+)
+
+Panel.Name = "MainPanel"
+
+--========================================================
+-- INNER BORDER
+--========================================================
+
+local InnerBorder = Create("Frame", {
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    Position = UDim2.fromOffset(8, 8),
+    Size = UDim2.new(1, -16, 1, -16),
+    ZIndex = 9,
+}, Panel)
+
+Outline(InnerBorder, C.GOLD_DARK, 2)
+
+Box(
+    Panel,
+    C.PANEL_HI,
+    UDim2.fromOffset(12, 12),
+    UDim2.new(1, -24, 0, 2),
+    10
+)
+
+--========================================================
+-- ORIGINAL PIXEL SWORD
+--========================================================
+
+local SWORD_GRID = {
+    "...........OOO",
+    "..........OWWO",
+    ".........OWWSO",
+    "........OWWSO.",
+    ".......OWWSO..",
+    "......OWWSO...",
+    ".....OWWSO....",
+    ".OO.OWWSO.....",
+    ".OGOWWSO......",
+    "..OGOSO.......",
+    "..OKGO........",
+    ".OKOOGO.......",
+    "OYOO..OO......",
+    "OOO...........",
+}
+
+local PIXEL_COLORS = {
+    O = C.OUTLINE,
+    W = C.WHITE,
+    S = C.TEXT,
+    G = C.GOLD,
+    Y = C.GOLD_LIGHT,
+    K = C.GOLD_DARK,
+}
+
+local function DrawSword(parent, size, z)
+
+    local sword = Create("Frame", {
+        Name = "PixelSword",
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(size, size),
+        BackgroundTransparency = 1,
+        ZIndex = z,
+    }, parent)
+
+    local pixelSize = size / 14
+
+    for r, line in ipairs(SWORD_GRID) do
+        for col = 1, #line do
+
+            local char = string.sub(line, col, col)
+            local color = PIXEL_COLORS[char]
+
+            if color then
+                Box(
+                    sword,
+                    color,
+                    UDim2.fromOffset(
+                        (col - 1) * pixelSize,
+                        (r - 1) * pixelSize
+                    ),
+                    UDim2.fromOffset(pixelSize, pixelSize),
+                    z + 1
+                )
+            end
+        end
+    end
+
+    return sword
+end
+
+--========================================================
+-- GOLD GRADIENT
+--========================================================
+
+local GoldGradient = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, C.GOLD_LIGHT),
+    ColorSequenceKeypoint.new(0.5, C.GOLD),
+    ColorSequenceKeypoint.new(1, C.GOLD_DARK),
+})
+
+--========================================================
+-- MAIN TITLE
+--========================================================
+
+local Title = Text(
+    Panel,
+    "ANIME PIXEL LEGENDS",
+    UDim2.new(1, -40, 0, 38),
+    UDim2.new(0, 20, 0, 35),
+    25,
+    C.GOLD_LIGHT
+)
+
+Create("UIGradient", {
+    Rotation = 90,
+    Color = GoldGradient,
+}, Title)
+
+--========================================================
+-- BIGGER FREEZE TRADE SUBTITLE
+--========================================================
+
+local Subtitle = Text(
+    Panel,
+    "FREEZE TRADE",
+    UDim2.new(1, -40, 0, 26),
+    UDim2.new(0, 20, 0, 71),
+    17,
+    C.GOLD_LIGHT
+)
+
+Create("UIGradient", {
+    Rotation = 90,
+    Color = GoldGradient,
+}, Subtitle)
+
+--========================================================
+-- FEATURE CARDS
+--========================================================
+
+local FeatureStates = {}
+
+local function CreateFeature(featureName, y)
+
+    local Card = Box(
+        Panel,
+        C.PANEL_LO,
+        UDim2.new(0, 24, 0, y),
+        UDim2.new(1, -48, 0, 70),
+        12
+    )
+
+    Card.Name = featureName:gsub(" ", "") .. "Card"
+
+    Outline(Card, C.GOLD, 2)
+
+    Box(
+        Card,
+        C.PANEL_HI,
+        UDim2.new(),
+        UDim2.new(1, 0, 0, 3),
+        13
+    )
+
+    local Name = Text(
+        Card,
+        featureName,
+        UDim2.new(1, -175, 1, -8),
+        UDim2.fromOffset(18, 4),
+        25,
+        C.WHITE
+    )
+
+    Name.TextXAlignment = Enum.TextXAlignment.Left
+    Name.TextYAlignment = Enum.TextYAlignment.Center
+
+    local Switch = Create("TextButton", {
+        Name = "VisualToggle",
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -14, 0.5, 0),
+        Size = UDim2.fromOffset(76, 34),
+        BackgroundColor3 = C.RED_DARK,
+        BorderSizePixel = 0,
+        Text = "",
+        AutoButtonColor = false,
+        ZIndex = 16,
+    }, Card)
+
+    Outline(Switch, C.GOLD, 2)
+
+    local Knob = Box(
+        Switch,
+        C.WHITE,
+        UDim2.fromOffset(4, 4),
+        UDim2.fromOffset(24, 24),
+        18
+    )
+
+    Outline(Knob, C.OUTLINE, 1)
+
+    Box(
+        Knob,
+        C.GOLD_LIGHT,
+        UDim2.fromOffset(5, 5),
+        UDim2.fromOffset(5, 5),
+        19
+    )
+
+    local StateLabel = Text(
+        Switch,
+        "OFF",
+        UDim2.fromOffset(34, 28),
+        UDim2.fromOffset(38, 3),
+        10,
+        C.WHITE
+    )
+
+    StateLabel.ZIndex = 20
+
+    FeatureStates[featureName] = false
+
+    local function UpdateToggle(enabled)
+
+        FeatureStates[featureName] = enabled
+
+        TweenService:Create(
+            Switch,
+            TweenInfo.new(0.18, Enum.EasingStyle.Quad),
+            {
+                BackgroundColor3 = enabled
+                    and C.GREEN_DARK
+                    or C.RED_DARK
+            }
+        ):Play()
+
+        TweenService:Create(
+            Knob,
+            TweenInfo.new(
+                0.18,
+                Enum.EasingStyle.Back,
+                Enum.EasingDirection.Out
+            ),
+            {
+                Position = enabled
+                    and UDim2.new(1, -28, 0, 4)
+                    or UDim2.fromOffset(4, 4)
+            }
+        ):Play()
+
+        StateLabel.Text = enabled and "ON" or "OFF"
+
+        StateLabel.Position = enabled
+            and UDim2.fromOffset(3, 3)
+            or UDim2.fromOffset(38, 3)
+    end
+
+    Switch.MouseButton1Click:Connect(function()
+        UpdateToggle(not FeatureStates[featureName])
+    end)
+
+    return Card
+end
+
+--========================================================
+-- FEATURES
+--========================================================
+
+CreateFeature("FORCE ACCEPT", 110)
+CreateFeature("FREEZE TRADE", 190)
+
+--========================================================
+-- FOOTER
+--========================================================
+
+Text(
+    Panel,
+    "◆ PIXEL EDITION ◆",
+    UDim2.new(1, -40, 0, 20),
+    UDim2.new(0, 20, 1, -29),
+    11,
+    C.GOLD_LIGHT
+)
+
+--========================================================
+-- MAIN WINDOW DRAG CONTROLLER
+--========================================================
+
+local MainDragArea = Create("TextButton", {
+    Name = "MainDragArea",
+    Position = UDim2.fromOffset(15, 12),
+    Size = UDim2.new(1, -30, 0, 90),
+    BackgroundTransparency = 1,
+    Text = "",
+    AutoButtonColor = false,
+    ZIndex = 15,
+}, Panel)
+
+local mainDragging = false
+local mainMoved = false
+local mainStart
+local mainPosition
+
+MainDragArea.InputBegan:Connect(function(input)
+
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        mainDragging = true
+        mainMoved = false
+        mainStart = input.Position
+        mainPosition = Holder.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+
+    if not mainDragging then
+        return
+    end
+
+    if input.UserInputType == Enum.UserInputType.MouseMovement
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        local delta = input.Position - mainStart
+
+        if math.abs(delta.X) > 3 or math.abs(delta.Y) > 3 then
+            mainMoved = true
+        end
+
+        if mainMoved then
+            Holder.Position = UDim2.new(
+                mainPosition.X.Scale,
+                mainPosition.X.Offset + delta.X,
+                mainPosition.Y.Scale,
+                mainPosition.Y.Offset + delta.Y
+            )
+        end
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        mainDragging = false
+    end
+end)
+
+--========================================================
+-- SECONDARY SWORD LAUNCHER
+--========================================================
+
+local Launcher = Create("TextButton", {
+    Name = "SwordLauncher",
+    AnchorPoint = Vector2.new(0, 0),
+    Position = UDim2.new(0, 25, 0, 180),
+    Size = UDim2.fromOffset(64, 64),
+    BackgroundColor3 = C.GOLD_DARK,
+    BorderSizePixel = 0,
+    Text = "",
+    AutoButtonColor = false,
+    ZIndex = 100,
+}, Screen)
+
+Outline(Launcher, C.GOLD_LIGHT, 2)
+
+local LauncherInner = Box(
+    Launcher,
+    C.PANEL,
+    UDim2.fromOffset(3, 3),
+    UDim2.new(1, -6, 1, -6),
+    101
+)
+
+Outline(LauncherInner, C.GOLD_DARK, 1)
+
+-- INNER TOP SHINE
+
+Box(
+    LauncherInner,
+    C.PANEL_HI,
+    UDim2.fromOffset(3, 3),
+    UDim2.new(1, -6, 0, 2),
+    102
+)
+
+-- ORIGINAL PIXEL SWORD
+
+DrawSword(LauncherInner, 43, 104)
+
+-- BOTTOM PIXEL DETAIL
+
+Box(
+    LauncherInner,
+    C.GOLD_DARK,
+    UDim2.new(0.5, -8, 1, -5),
+    UDim2.fromOffset(16, 2),
+    105
+)
+
+--========================================================
+-- LAUNCHER HOVER EFFECT
+--========================================================
+
+local launcherStroke = Launcher:FindFirstChildOfClass("UIStroke")
+
+Launcher.MouseEnter:Connect(function()
+
+    TweenService:Create(
+        Launcher,
+        TweenInfo.new(0.15),
+        {
+            BackgroundColor3 = C.GOLD
+        }
+    ):Play()
+
+    if launcherStroke then
+        TweenService:Create(
+            launcherStroke,
+            TweenInfo.new(0.15),
+            {
+                Color = C.WHITE
+            }
+        ):Play()
+    end
+end)
+
+Launcher.MouseLeave:Connect(function()
+
+    TweenService:Create(
+        Launcher,
+        TweenInfo.new(0.15),
+        {
+            BackgroundColor3 = C.GOLD_DARK
+        }
+    ):Play()
+
+    if launcherStroke then
+        TweenService:Create(
+            launcherStroke,
+            TweenInfo.new(0.15),
+            {
+                Color = C.GOLD_LIGHT
+            }
+        ):Play()
+    end
+end)
+
+--========================================================
+-- CENTER-ORIGIN OPEN / CLOSE ANIMATION
+--========================================================
+
+local MainScale = Create("UIScale", {
+    Scale = 1,
+}, Holder)
+
+local IsOpen = true
+local IsAnimating = false
+
+local function CloseMain()
+
+    if IsAnimating or not IsOpen then
+        return
+    end
+
+    IsAnimating = true
+    IsOpen = false
+
+    local tween = TweenService:Create(
+        MainScale,
+        TweenInfo.new(
+            ANIMATION_SPEED,
+            Enum.EasingStyle.Quad,
+            Enum.EasingDirection.In
+        ),
+        {
+            Scale = 0.9
+        }
+    )
+
+    tween:Play()
+    tween.Completed:Wait()
+
+    Holder.Visible = false
+    MainScale.Scale = 1
+
+    IsAnimating = false
+end
+
+local function OpenMain()
+
+    if IsAnimating or IsOpen then
+        return
+    end
+
+    IsAnimating = true
+    IsOpen = true
+
+    Holder.Visible = true
+    MainScale.Scale = 0.9
+
+    local tween = TweenService:Create(
+        MainScale,
+        TweenInfo.new(
+            ANIMATION_SPEED,
+            Enum.EasingStyle.Quad,
+            Enum.EasingDirection.Out
+        ),
+        {
+            Scale = 1
+        }
+    )
+
+    tween:Play()
+    tween.Completed:Wait()
+
+    IsAnimating = false
+end
+
+--========================================================
+-- LAUNCHER DRAG + CLICK HANDLING
+--========================================================
+
+local launcherDragging = false
+local launcherMoved = false
+local launcherStart
+local launcherPosition
+
+Launcher.InputBegan:Connect(function(input)
+
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        launcherDragging = true
+        launcherMoved = false
+        launcherStart = input.Position
+        launcherPosition = Launcher.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+
+    if not launcherDragging then
+        return
+    end
+
+    if input.UserInputType == Enum.UserInputType.MouseMovement
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        local delta = input.Position - launcherStart
+
+        if math.abs(delta.X) > 5 or math.abs(delta.Y) > 5 then
+            launcherMoved = true
+        end
+
+        if launcherMoved then
+            Launcher.Position = UDim2.new(
+                launcherPosition.X.Scale,
+                launcherPosition.X.Offset + delta.X,
+                launcherPosition.Y.Scale,
+                launcherPosition.Y.Offset + delta.Y
+            )
+        end
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        if launcherDragging and not launcherMoved then
+
+            if IsOpen then
+                task.spawn(CloseMain)
+            else
+                task.spawn(OpenMain)
+            end
+        end
+
+        launcherDragging = false
+    end
+end)
+
+--========================================================
+-- CENTERED INITIAL ENTRANCE
+--========================================================
+
+MainScale.Scale = 0.9
+
+TweenService:Create(
+    MainScale,
+    TweenInfo.new(
+        ANIMATION_SPEED,
+        Enum.EasingStyle.Quad,
+        Enum.EasingDirection.Out
+    ),
+    {
+        Scale = 1
+    }
+):Play()
+
+--========================================================
+-- STATUS
+--========================================================
+
+print("======================================")
+print(" ANIME PIXEL LEGENDS V2.5")
+print(" MAIN WINDOW: 480 x 305")
+print(" FREEZE TRADE TEXT: SIZE 17")
+print(" ORIGINAL PIXEL SWORD RESTORED")
+print(" CENTER-ORIGIN ANIMATION")
+print(" ANIMATION SPEED: 0.10 SECONDS")
+print(" CLEAN BORDERS - NO CORNER DOTS")
+print(" BIGGER FEATURE TEXT")
+print(" MAIN WINDOW DRAG ENABLED")
+print(" LAUNCHER DRAG ENABLED")
+print(" VISUAL ONLY")
+print("======================================")
